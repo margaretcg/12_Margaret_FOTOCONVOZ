@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Foto Voz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #e6f0fa;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { 
+      color: #0a3d62; 
+    }
+    video, canvas {
+      width: 60%;
+      max-width: 500px;
+      margin: 10px auto;
+      display: block;
+      border: 2px solid #0a3d62;
+      border-radius: 10px;
+      background: #d0e6f7;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      background: #1e90ff;
+      color: white;
+      transition: background 0.3s;
+    }
+    button:disabled { 
+      background: #9ec9f5; 
+      cursor: not-allowed; 
+    }
+    button:hover:enabled { 
+      background: #1565c0; 
+    }
+  </style>
+</head>
+<body>
+  <h1>📸 Foto con Voz</h1>
+  <video id="v" autoplay playsinline></video>
+  <canvas id="c"></canvas>
+  <button id="b" disabled>Descargar</button>
+  <script>
+    const v=document.getElementById("v");
+    const c=document.getElementById("c");
+    const x=c.getContext("2d");
+    const b=document.getElementById("b");
+
+    navigator.mediaDevices.getUserMedia({video:true})
+      .then(s=>{v.srcObject=s})
+      .catch(e=>alert("Error: "+e));
+
+    const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(R){
+      const r=new R();
+      r.lang="es-ES";
+      r.continuous=true;
+      r.onresult=e=>{
+        const t=e.results[e.results.length-1][0].transcript.trim().toLowerCase();
+        if(t.includes("foto")) f();
+      };
+      r.start();
+    }else alert("No soportado");
+
+    function f(){
+      c.width=v.videoWidth;
+      c.height=v.videoHeight;
+      x.drawImage(v,0,0,c.width,c.height);
+      b.disabled=false;
+    }
+
+    b.onclick=()=>{
+      const a=document.createElement("a");
+      a.download="foto.png";
+      a.href=c.toDataURL("image/png");
+      a.click();
+    };
+  </script>
+</body>
+</html>
